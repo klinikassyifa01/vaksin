@@ -22,7 +22,11 @@
     $no_paspor = trim(isset($_POST['no_paspor']))?trim($_POST['no_paspor']):"";
     $negara_tujuan = trim(isset($_POST['negara_tujuan']))?trim($_POST['negara_tujuan']):"";
     $tgl_berangkat = trim(isset($_POST['tgl_berangkat']))?trim($_POST['tgl_berangkat']):"";
-    $jenis_vaksinasi = trim(isset($_POST['jenis_vaksinasi']))?trim($_POST['jenis_vaksinasi']):"";
+    // Jenis vaksinasi sekarang bisa multiple (array)
+    $jenis_vaksinasi = "";
+    if(isset($_POST['jenis_vaksinasi']) && is_array($_POST['jenis_vaksinasi'])){
+        $jenis_vaksinasi = implode(', ', $_POST['jenis_vaksinasi']);
+    }
     $nama_travel = trim(isset($_POST['nama_travel']))?trim($_POST['nama_travel']):"";
     $alamat_travel = trim(isset($_POST['alamat_travel']))?trim($_POST['alamat_travel']):"";
 
@@ -356,12 +360,32 @@
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label>Jenis Vaksinasi:</label>
-                                                    <select name="jenis_vaksinasi" class="form-control" required>
-                                                        <option value="">-- Pilih Jenis Vaksinasi --</option>
-                                                        <option value="Meningitis" <?php echo ($jenis_vaksinasi=="Meningitis")?"selected":"";?>>Meningitis</option>
-                                                        <option value="Polio" <?php echo ($jenis_vaksinasi=="Polio")?"selected":"";?>>Polio</option>
-                                                    </select>
+                                                    <label>Jenis Vaksinasi: <small class="text-muted">(Bisa pilih lebih dari 1)</small></label>
+                                                    <?php 
+                                                    // Convert stored value to array for multiple selection
+                                                    $jenis_vaksinasi_array = !empty($jenis_vaksinasi) ? explode(', ', $jenis_vaksinasi) : array();
+                                                    $vaksinasi_list = array(
+                                                        'Meningitis' => 'Meningitis',
+                                                        'Polio' => 'Polio',
+                                                        'Yellow Fever' => 'Yellow Fever',
+                                                        'Hepatitis A' => 'Hepatitis A',
+                                                        'Hepatitis B' => 'Hepatitis B',
+                                                        'Typhoid' => 'Typhoid',
+                                                        'Influenza' => 'Influenza',
+                                                        'COVID-19' => 'COVID-19'
+                                                    );
+                                                    ?>
+                                                    <div style="border: 1px solid #ddd; padding: 10px; border-radius: 4px; background: #f9f9f9;">
+                                                        <?php foreach($vaksinasi_list as $key => $value): ?>
+                                                        <div class="checkbox">
+                                                            <label style="font-weight: normal; margin-bottom: 5px; display: block;">
+                                                                <input type="checkbox" name="jenis_vaksinasi[]" value="<?php echo $key;?>" 
+                                                                       <?php echo in_array($key, $jenis_vaksinasi_array) ? 'checked' : '';?>>
+                                                                <?php echo $value;?>
+                                                            </label>
+                                                        </div>
+                                                        <?php endforeach; ?>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -431,10 +455,17 @@ document.addEventListener('DOMContentLoaded', function() {
         form.addEventListener('submit', function(e) {
             const no_rkm_medis = document.querySelector('input[name="no_rkm_medis"]').value;
             const no_paspor = document.querySelector('input[name="no_paspor"]').value;
+            const jenis_vaksinasi = document.querySelectorAll('input[name="jenis_vaksinasi[]"]:checked');
             
             if(!no_rkm_medis || !no_paspor) {
                 e.preventDefault();
                 alert('⚠️ No. Rekam Medis dan No. Paspor wajib diisi!');
+                return false;
+            }
+            
+            if(jenis_vaksinasi.length === 0) {
+                e.preventDefault();
+                alert('⚠️ Pilih minimal 1 Jenis Vaksinasi!');
                 return false;
             }
         });

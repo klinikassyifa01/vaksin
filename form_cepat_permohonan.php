@@ -113,7 +113,11 @@
             $no_paspor = cleanInput($_POST['no_paspor']);
             $negara_tujuan = cleanInput($_POST['negara_tujuan']);
             $tgl_berangkat = !empty($_POST['tgl_berangkat']) ? cleanInput($_POST['tgl_berangkat']) : NULL;
-            $jenis_vaksinasi = cleanInput($_POST['jenis_vaksinasi']);
+            // Handle multiple jenis vaksinasi
+            $jenis_vaksinasi = "";
+            if(isset($_POST['jenis_vaksinasi']) && is_array($_POST['jenis_vaksinasi'])){
+                $jenis_vaksinasi = implode(', ', $_POST['jenis_vaksinasi']);
+            }
             $nama_travel = cleanInput($_POST['nama_travel']);
             $alamat_travel = cleanInput($_POST['alamat_travel']);
             
@@ -169,12 +173,33 @@
             </div>
             
             <div class="form-group">
-                <label>Jenis Vaksinasi <span class="required">*</span></label>
-                <select name="jenis_vaksinasi" required>
-                    <option value="">-- Pilih Jenis Vaksinasi --</option>
-                    <option value="Meningitis">Meningitis</option>
-                    <option value="Polio">Polio</option>
-                </select>
+                <label>Jenis Vaksinasi <span class="required">*</span> <small>(Bisa pilih lebih dari 1)</small></label>
+                <div style="border: 1px solid #ddd; padding: 10px; border-radius: 4px; background: #f9f9f9;">
+                    <label style="font-weight: normal; display: block; margin-bottom: 5px;">
+                        <input type="checkbox" name="jenis_vaksinasi[]" value="Meningitis"> Meningitis
+                    </label>
+                    <label style="font-weight: normal; display: block; margin-bottom: 5px;">
+                        <input type="checkbox" name="jenis_vaksinasi[]" value="Polio"> Polio
+                    </label>
+                    <label style="font-weight: normal; display: block; margin-bottom: 5px;">
+                        <input type="checkbox" name="jenis_vaksinasi[]" value="Yellow Fever"> Yellow Fever
+                    </label>
+                    <label style="font-weight: normal; display: block; margin-bottom: 5px;">
+                        <input type="checkbox" name="jenis_vaksinasi[]" value="Hepatitis A"> Hepatitis A
+                    </label>
+                    <label style="font-weight: normal; display: block; margin-bottom: 5px;">
+                        <input type="checkbox" name="jenis_vaksinasi[]" value="Hepatitis B"> Hepatitis B
+                    </label>
+                    <label style="font-weight: normal; display: block; margin-bottom: 5px;">
+                        <input type="checkbox" name="jenis_vaksinasi[]" value="Typhoid"> Typhoid
+                    </label>
+                    <label style="font-weight: normal; display: block; margin-bottom: 5px;">
+                        <input type="checkbox" name="jenis_vaksinasi[]" value="Influenza"> Influenza
+                    </label>
+                    <label style="font-weight: normal; display: block; margin-bottom: 0;">
+                        <input type="checkbox" name="jenis_vaksinasi[]" value="COVID-19"> COVID-19
+                    </label>
+                </div>
             </div>
             
             <div class="form-group">
