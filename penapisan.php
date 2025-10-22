@@ -84,60 +84,46 @@
                 'diisi_oleh' => $diisi_oleh,
                 'diverifikasi_oleh' => $diverifikasi_oleh,
                 'catatan_tambahan' => $catatan_tambahan,
-                'created_at' => date('Y-m-d H:i:s')
+                'tgl_penapisan' => date('Y-m-d H:i:s')
             );
             
-            // Tampilkan pesan sukses
-            echo "<div style='background:#d4edda;color:#155724;padding:15px;margin:20px 0;border:1px solid #c3e6cb;border-radius:5px;'>
-                <i class='fas fa-check-circle'></i> <strong>Data penapisan berhasil disimpan!</strong><br>
-                No. Rekam Medis: $no_rkm_medis<br>
-                Status: Penapisan Selesai - Proses Vaksinasi Lengkap!
-            </div>";
-                    'diisi_oleh' => $diisi_oleh,
-                    'diverifikasi_oleh' => $diverifikasi_oleh,
-                    'catatan_tambahan' => $catatan_tambahan,
-                    'tgl_penapisan' => date('Y-m-d H:i:s')
-                );
-                
-                echo "<script>
-                    alert('✅ Data penapisan berhasil disimpan!');
-                    alert('🎉 Seluruh proses pelayanan vaksinasi telah selesai!');
-                </script>";
-            } else {
-                echo "<script>alert('❌ Gagal menyimpan data: " . mysqli_error($koneksi) . "');</script>";
+            echo "<script>
+                alert('✅ Data penapisan berhasil disimpan!');
+            </script>";
+        } else {
+            echo "<script>alert('❌ No. Rekam Medis harus diisi!');</script>";
+        }
+        
+        // Reload data pasien setelah simpan
+        if(!empty($no_rkm_medis)){
+            $query = "SELECT no_rkm_medis, nm_pasien, jk, tgl_lahir, tmp_lahir, alamat, no_tlp, email, pekerjaan 
+                     FROM pasien WHERE no_rkm_medis = '$no_rkm_medis'";
+            $result = bukaquery($query);
+            if($result && mysqli_num_rows($result) > 0){
+                $rsquery = mysqli_fetch_array($result);
+                $nm_pasien = $rsquery["nm_pasien"];
+                $jk = $rsquery["jk"];
+                $tgl_lahir = $rsquery["tgl_lahir"];
+                $tmp_lahir = $rsquery["tmp_lahir"];
+                $alamat = $rsquery["alamat"];
+                $no_tlp = $rsquery["no_tlp"];
+                $email = $rsquery["email"];
+                $pekerjaan = $rsquery["pekerjaan"];
             }
             
-            // Reload data pasien setelah simpan
-            if(!empty($no_rkm_medis)){
-                $query = "SELECT no_rkm_medis, nm_pasien, jk, tgl_lahir, tmp_lahir, alamat, no_tlp, email, pekerjaan 
-                         FROM pasien WHERE no_rkm_medis = '$no_rkm_medis'";
-                $result = bukaquery($query);
-                if($result && mysqli_num_rows($result) > 0){
-                    $rsquery = mysqli_fetch_array($result);
-                    $nm_pasien = $rsquery["nm_pasien"];
-                    $jk = $rsquery["jk"];
-                    $tgl_lahir = $rsquery["tgl_lahir"];
-                    $tmp_lahir = $rsquery["tmp_lahir"];
-                    $alamat = $rsquery["alamat"];
-                    $no_tlp = $rsquery["no_tlp"];
-                    $email = $rsquery["email"];
-                    $pekerjaan = $rsquery["pekerjaan"];
-                }
-                
-                // Load data dari database
-                $query_permohonan = "SELECT jenis_vaksinasi FROM permohonan_vaksinasi WHERE no_rkm_medis = '$no_rkm_medis' ORDER BY id DESC LIMIT 1";
-                $result_permohonan = bukaquery($query_permohonan);
-                if($result_permohonan && mysqli_num_rows($result_permohonan) > 0){
-                    $data_permohonan = mysqli_fetch_array($result_permohonan);
-                    $jenis_vaksinasi = $data_permohonan['jenis_vaksinasi'];
-                }
-                
-                $query_persetujuan = "SELECT dokter_operator FROM persetujuan_vaksinasi WHERE no_rkm_medis = '$no_rkm_medis' ORDER BY id DESC LIMIT 1";
-                $result_persetujuan = bukaquery($query_persetujuan);
-                if($result_persetujuan && mysqli_num_rows($result_persetujuan) > 0){
-                    $data_persetujuan = mysqli_fetch_array($result_persetujuan);
-                    $dokter_operator = $data_persetujuan['dokter_operator'];
-                }
+            // Load data dari database
+            $query_permohonan = "SELECT jenis_vaksinasi FROM permohonan_vaksinasi WHERE no_rkm_medis = '$no_rkm_medis' ORDER BY id DESC LIMIT 1";
+            $result_permohonan = bukaquery($query_permohonan);
+            if($result_permohonan && mysqli_num_rows($result_permohonan) > 0){
+                $data_permohonan = mysqli_fetch_array($result_permohonan);
+                $jenis_vaksinasi = $data_permohonan['jenis_vaksinasi'];
+            }
+            
+            $query_persetujuan = "SELECT dokter_operator FROM persetujuan_vaksinasi WHERE no_rkm_medis = '$no_rkm_medis' ORDER BY id DESC LIMIT 1";
+            $result_persetujuan = bukaquery($query_persetujuan);
+            if($result_persetujuan && mysqli_num_rows($result_persetujuan) > 0){
+                $data_persetujuan = mysqli_fetch_array($result_persetujuan);
+                $dokter_operator = $data_persetujuan['dokter_operator'];
             }
         }
     }

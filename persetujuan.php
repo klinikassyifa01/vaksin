@@ -65,8 +65,8 @@
     $query_dokter = "SELECT kd_dokter, nm_dokter FROM dokter ORDER BY nm_dokter ASC";
     $result_dokter = bukaquery($query_dokter);
 
-    // Simpan data persetujuan ke SESSION
-    if(isset($simpan)){
+    // Simpan data persetujuan - Unified handler untuk simpan dan simpan_cetak
+    if(isset($simpan) || isset($simpan_cetak)){
         if(!empty($no_rkm_medis) && !empty($nama_pembuat)){
             // Simpan ke session
             $_SESSION['persetujuan_vaksinasi'][$no_rkm_medis] = array(
@@ -79,80 +79,53 @@
                 'dokter_operator' => $dokter_operator,
                 'saksi_klinik' => $saksi_klinik,
                 'kd_dokter' => $kd_dokter,
-                'created_at' => date('Y-m-d H:i:s')
-            );
-            
-            // Tampilkan pesan sukses
-            echo "<div style='background:#d4edda;color:#155724;padding:15px;margin:20px 0;border:1px solid #c3e6cb;border-radius:5px;'>
-                <i class='fas fa-check-circle'></i> <strong>Data persetujuan berhasil disimpan!</strong><br>
-                No. Rekam Medis: $no_rkm_medis<br>
-                Status: Persetujuan Submitted
-            </div>";
-                $_SESSION['persetujuan_vaksinasi'][$no_rkm_medis] = array(
-                    'nama_pembuat' => $nama_pembuat,
-                    'alamat_pembuat' => $alamat_pembuat,
-                    'no_tlp_pembuat' => $no_tlp_pembuat,
-                    'hubungan' => $hubungan,
-                    'pilihan_tindakan' => $pilihan_tindakan,
-                    'saksi_pasien' => $saksi_pasien,
-                    'dokter_operator' => $dokter_operator,
-                    'saksi_klinik' => $saksi_klinik,
-                    'tgl_persetujuan' => date('Y-m-d H:i:s')
-                );
-                
-                echo "<script>alert('✅ Data persetujuan berhasil disimpan!');</script>";
-            } else {
-                echo "<script>alert('❌ Gagal menyimpan data: " . mysqli_error($koneksi) . "');</script>";
-            }
-            
-            // Reload data pasien setelah simpan
-            if(!empty($no_rkm_medis)){
-                $query = "SELECT no_rkm_medis, nm_pasien, jk, tgl_lahir, tmp_lahir, alamat, no_tlp, email, pekerjaan 
-                         FROM pasien WHERE no_rkm_medis = '$no_rkm_medis'";
-                $result = bukaquery($query);
-                if($result && mysqli_num_rows($result) > 0){
-                    $rsquery = mysqli_fetch_array($result);
-                    $nm_pasien = $rsquery["nm_pasien"];
-                    $jk = $rsquery["jk"];
-                    $tgl_lahir = $rsquery["tgl_lahir"];
-                    $tmp_lahir = $rsquery["tmp_lahir"];
-                    $alamat = $rsquery["alamat"];
-                    $no_tlp = $rsquery["no_tlp"];
-                    $email = $rsquery["email"];
-                    $pekerjaan = $rsquery["pekerjaan"];
-                }
-                
-                // Ambil data dari database permohonan
-                $query_permohonan = "SELECT jenis_vaksinasi FROM permohonan_vaksinasi WHERE no_rkm_medis = '$no_rkm_medis' ORDER BY id DESC LIMIT 1";
-                $result_permohonan = bukaquery($query_permohonan);
-                if($result_permohonan && mysqli_num_rows($result_permohonan) > 0){
-                    $data_permohonan = mysqli_fetch_array($result_permohonan);
-                    $jenis_vaksinasi = $data_permohonan['jenis_vaksinasi'];
-                }
-            }
-        }
-    }
-    
-    // Simpan dan cetak - gabungan fitur simpan + cetak
-    if(isset($simpan_cetak)){
-        if(!empty($no_rkm_medis) && !empty($nama_pembuat)){
-            $_SESSION['persetujuan_vaksinasi'][$no_rkm_medis] = array(
-                'nama_pembuat' => $nama_pembuat,
-                'alamat_pembuat' => $alamat_pembuat,
-                'no_tlp_pembuat' => $no_tlp_pembuat,
-                'hubungan' => $hubungan,
-                'pilihan_tindakan' => $pilihan_tindakan,
-                'saksi_pasien' => $saksi_pasien,
-                'dokter_operator' => $dokter_operator,
-                'saksi_klinik' => $saksi_klinik,
                 'tgl_persetujuan' => date('Y-m-d H:i:s')
             );
-            // Buka cetak di window baru tanpa auto-redirect
-            echo "<script>
-                alert('Data persetujuan berhasil disimpan!');
-                // Buka cetak di tab/window baru
-                window.open('cetak_persetujuan.php?no_rkm_medis=$no_rkm_medis', '_blank');
-            </script>";
+            
+            // Tampilkan pesan dan action sesuai tombol yang diklik
+            if(isset($simpan_cetak)){
+                // Auto-buka window cetak
+                echo "<script>
+                    alert('✅ Data persetujuan berhasil disimpan!');
+                    window.open('cetak_persetujuan.php?no_rkm_medis=$no_rkm_medis', '_blank', 'width=900,height=700,scrollbars=yes,resizable=yes');
+                </script>";
+            } else {
+                // Tampilkan pesan sukses dengan link cetak
+                echo "<div style='background:#d4edda;color:#155724;padding:15px;margin:20px;border:1px solid #c3e6cb;border-radius:5px;text-align:center;'>
+                    <i class='fas fa-check-circle'></i> <strong>Data persetujuan berhasil disimpan!</strong><br>
+                    <a href='cetak_persetujuan.php?no_rkm_medis=$no_rkm_medis' target='_blank' class='btn btn-info btn-sm' style='margin-top:10px;'>
+                        <i class='fas fa-print'></i> Cetak Formulir Persetujuan
+                    </a>
+                </div>";
+            }
+        } else {
+            echo "<script>alert('❌ No. RM dan Nama Pembuat wajib diisi!');</script>";
+        }
+        
+        // Reload data pasien setelah simpan
+        if(!empty($no_rkm_medis)){
+            $query = "SELECT no_rkm_medis, nm_pasien, jk, tgl_lahir, tmp_lahir, alamat, no_tlp, email, pekerjaan 
+                     FROM pasien WHERE no_rkm_medis = '$no_rkm_medis'";
+            $result = bukaquery($query);
+            if($result && mysqli_num_rows($result) > 0){
+                $rsquery = mysqli_fetch_array($result);
+                $nm_pasien = $rsquery["nm_pasien"];
+                $jk = $rsquery["jk"];
+                $tgl_lahir = $rsquery["tgl_lahir"];
+                $tmp_lahir = $rsquery["tmp_lahir"];
+                $alamat = $rsquery["alamat"];
+                $no_tlp = $rsquery["no_tlp"];
+                $email = $rsquery["email"];
+                $pekerjaan = $rsquery["pekerjaan"];
+            }
+            
+            // Ambil data dari database permohonan
+            $query_permohonan = "SELECT jenis_vaksinasi FROM permohonan_vaksinasi WHERE no_rkm_medis = '$no_rkm_medis' ORDER BY id DESC LIMIT 1";
+            $result_permohonan = bukaquery($query_permohonan);
+            if($result_permohonan && mysqli_num_rows($result_permohonan) > 0){
+                $data_permohonan = mysqli_fetch_array($result_permohonan);
+                $jenis_vaksinasi = $data_permohonan['jenis_vaksinasi'];
+            }
         }
     }
     
@@ -489,19 +462,17 @@
                                             <div class="col-md-12">
                                                 <hr>
                                                 <div style="text-align: center;">
-                                                    <a href="index.php?act=Permohonan&no_rkm_medis=<?php echo $no_rkm_medis;?>" class="btn btn-info" style="margin-right: 10px;">
-                                                        <i class="fas fa-arrow-left"></i> Kembali ke Permohonan
-                                                    </a>
                                                     <button type="submit" name="simpan" class="btn btn-success" style="margin-right: 10px;">
-                                                        <i class="fas fa-save"></i> Simpan & Cetak
+                                                        <i class="fas fa-save"></i> Simpan
                                                     </button>
-                                                    <?php if(!empty($no_rkm_medis)): ?>
-                                                    <button type="button" onclick="cetakPersetujuan()" class="btn btn-info" style="margin-right: 10px;">
-                                                        <i class="fas fa-print"></i> Cetak Saja
+                                                    <button type="submit" name="simpan_cetak" class="btn btn-primary" style="margin-right: 10px;">
+                                                        <i class="fas fa-save"></i> <i class="fas fa-print"></i> Simpan & Cetak
                                                     </button>
-                                                    <?php endif; ?>
                                                     <?php if(!empty($no_rkm_medis) && isset($_SESSION['persetujuan_vaksinasi'][$no_rkm_medis])): ?>
-                                                    <a href="index.php?act=Penapisan&no_rkm_medis=<?php echo $no_rkm_medis;?>" class="btn btn-primary">
+                                                    <a href="cetak_persetujuan.php?no_rkm_medis=<?php echo $no_rkm_medis;?>" target="_blank" class="btn btn-info" style="margin-right: 10px;">
+                                                        <i class="fas fa-print"></i> Cetak Formulir
+                                                    </a>
+                                                    <a href="index.php?act=Penapisan&no_rkm_medis=<?php echo $no_rkm_medis;?>" class="btn btn-warning">
                                                         <i class="fas fa-arrow-right"></i> Lanjut ke Penapisan
                                                     </a>
                                                     <?php endif; ?>
@@ -536,107 +507,30 @@ document.querySelector('select[name="hubungan"]').addEventListener('change', fun
     }
 });
 
-// Validasi sebelum simpan
-function validasiForm(){
-    var namaPembuat = document.querySelector('input[name="nama_pembuat"]').value;
-    var hubungan = document.querySelector('select[name="hubungan"]').value;
-    var pilihan = document.querySelectorAll('input[name="pilihan_tindakan[]"]:checked');
-    
-    if(!namaPembuat){
-        alert('Nama pembuat pernyataan harus diisi!');
-        return false;
-    }
-    
-    if(!hubungan){
-        alert('Hubungan dengan pasien harus dipilih!');
-        return false;
-    }
-    
-    if(pilihan.length === 0){
-        alert('Minimal satu pilihan tindakan (Persetujuan/Izin) harus dipilih!');
-        return false;
-    }
-    
-    return true;
-}
-
-// Fungsi cetak persetujuan
-function cetakPersetujuan() {
-    const no_rkm_medis = document.querySelector('input[name="no_rkm_medis"]').value;
-    if(!no_rkm_medis) {
-        alert('No. Rekam Medis tidak ditemukan!');
-        return;
-    }
-    // Buka popup cetak
-    window.open('cetak_persetujuan.php?no_rkm_medis=' + no_rkm_medis, '_blank', 'width=900,height=700,scrollbars=yes,resizable=yes');
-}
-
-// Validasi dan loading state untuk tombol simpan - PERBAIKAN
-window.onload = function() {
-    const submitBtn = document.querySelector('button[name="simpan"]');
-    
-    if(submitBtn) {
-        console.log('Button simpan persetujuan ditemukan');
-        
-        submitBtn.onclick = function(e) {
-            e.preventDefault(); // Prevent default
-            console.log('Button simpan & cetak persetujuan diklik');
+// Validasi form sebelum submit
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form[method="post"]');
+    if(form) {
+        form.addEventListener('submit', function(e) {
+            const no_rkm_medis = document.querySelector('input[name="no_rkm_medis"]').value;
+            const nama_pembuat = document.querySelector('input[name="nama_pembuat"]').value;
+            const hubungan = document.querySelector('select[name="hubungan"]').value;
+            const pilihan = document.querySelectorAll('input[name="pilihan_tindakan[]"]:checked');
             
-            if(!validasiForm()){
-                alert('⚠️ Mohon lengkapi semua field yang wajib diisi!');
+            if(!no_rkm_medis || !nama_pembuat || !hubungan) {
+                e.preventDefault();
+                alert('⚠️ No. RM, Nama Pembuat, dan Hubungan wajib diisi!');
                 return false;
             }
             
-            // Get no_rkm_medis
-            const no_rkm_medis = document.querySelector('input[name="no_rkm_medis"]').value;
-            
-            // Loading state
-            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
-            this.disabled = true;
-            
-            // Submit via AJAX
-            const form = document.getElementById('formPersetujuan');
-            const formData = new FormData(form);
-            
-            fetch(window.location.href, {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.text())
-            .then(data => {
-                console.log('Persetujuan form submitted successfully');
-                
-                // Reset button
-                this.innerHTML = '<i class="fas fa-save"></i> Simpan & Cetak';
-                this.disabled = false;
-                
-                // Check if data saved successfully
-                if(data.includes('berhasil disimpan') || data.includes('Data persetujuan berhasil')) {
-                    alert('✅ Data persetujuan berhasil disimpan!');
-                    
-                    // Auto-open print window
-                    window.open('cetak_persetujuan.php?no_rkm_medis=' + no_rkm_medis, '_blank', 
-                               'width=900,height=700,scrollbars=yes,resizable=yes');
-                    
-                    // Reload page
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 1000);
-                } else {
-                    alert('❌ Gagal menyimpan data. Silakan coba lagi.');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('❌ Terjadi kesalahan. Silakan coba lagi.');
-                this.innerHTML = '<i class="fas fa-save"></i> Simpan & Cetak';
-                this.disabled = false;
-            });
-        };
-    } else {
-        console.error('Button simpan tidak ditemukan!');
+            if(pilihan.length === 0) {
+                e.preventDefault();
+                alert('⚠️ Pilih minimal 1 tindakan (Persetujuan/Izin)!');
+                return false;
+            }
+        });
     }
-};
+});
 </script>
 </body>
 </html>

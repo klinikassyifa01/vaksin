@@ -318,7 +318,15 @@
     </table>
 
     <p style="margin: 10px 0; font-size: 8pt; line-height: 1.3; text-align: justify;">
-        Dengan ini saya memohon kepada Klinik Asy-Syifa' agar dapat memberikan vaksinasi yang sesuai dengan negara tujuan kepada saya.
+        Dengan ini saya memohon kepada Klinik Asy-Syifa' agar dapat memberikan vaksinasi 
+        <?php 
+        if($permohonan && !empty($permohonan['jenis_vaksinasi'])) {
+            echo '<strong>' . $permohonan['jenis_vaksinasi'] . '</strong>';
+        } else {
+            echo '(.........................................................................)';
+        }
+        ?> 
+        kepada saya.
     </p>
 
     <p style="margin: 8px 0; font-size: 8pt; line-height: 1.3; text-align: justify;">
@@ -331,41 +339,7 @@
 
     <!-- Ringkasan data permohonan untuk verifikasi -->
     <?php if($permohonan): ?>
-    <table style="width: 100%; border: 1px solid #000; font-size: 8pt; margin: 15px 0;">
-        <tr style="background: #f5f5f5;">
-            <td colspan="2" style="padding: 8px; border-bottom: 1px solid #000; text-align: center; font-weight: bold;">
-                RINGKASAN PERMOHONAN VAKSINASI
-            </td>
-        </tr>
-        <tr>
-            <td style="padding: 5px; border-right: 1px solid #000; width: 40%; font-weight: bold;">Negara Tujuan</td>
-            <td style="padding: 5px;"><?php echo $permohonan['negara_tujuan'];?></td>
-        </tr>
-        <tr>
-            <td style="padding: 5px; border-right: 1px solid #000; border-top: 1px solid #000; font-weight: bold;">Tanggal Berangkat</td>
-            <td style="padding: 5px; border-top: 1px solid #000;">
-                <?php echo ($permohonan['tgl_berangkat'] && $permohonan['tgl_berangkat']!='0000-00-00') 
-                    ? date('d-m-Y', strtotime($permohonan['tgl_berangkat'])) 
-                    : 'Belum ditentukan';?>
-            </td>
-        </tr>
-        <tr>
-            <td style="padding: 5px; border-right: 1px solid #000; border-top: 1px solid #000; font-weight: bold;">Jenis Vaksinasi</td>
-            <td style="padding: 5px; border-top: 1px solid #000; font-weight: bold; color: #d9534f;">
-                <?php echo $permohonan['jenis_vaksinasi'];?>
-            </td>
-        </tr>
-        <tr>
-            <td style="padding: 5px; border-right: 1px solid #000; border-top: 1px solid #000; font-weight: bold;">Travel/Agen</td>
-            <td style="padding: 5px; border-top: 1px solid #000;"><?php echo $permohonan['nama_travel'];?></td>
-        </tr>
-        <?php if(!empty($permohonan['alamat_travel'])): ?>
-        <tr>
-            <td style="padding: 5px; border-right: 1px solid #000; border-top: 1px solid #000; font-weight: bold;">Alamat Travel</td>
-            <td style="padding: 5px; border-top: 1px solid #000;"><?php echo $permohonan['alamat_travel'];?></td>
-        </tr>
-        <?php endif; ?>
-    </table>
+ 
     <?php else: ?>
     <div style="background: #f8d7da; padding: 20px; margin: 15px 0; border: 2px solid #f5c6cb; border-radius: 8px; text-align: center; font-size: 9pt; color: #721c24;">
         <h3 style="margin: 0 0 15px 0; color: #721c24;">⚠️ DATA PERMOHONAN TIDAK DITEMUKAN</h3>
