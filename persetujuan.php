@@ -1,5 +1,13 @@
 <?php
-    session_start();
+    /**
+     * Pelayanan Vaksinasi
+     * Version: 2.0 102025
+     * File: persetujuan.php
+     * Purpose: Consent form (persetujuan) UI and handler.
+     */
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     include_once "conf/command.php";
     include_once "conf/conf.php";
     include_once "db_helper.php";
@@ -36,23 +44,56 @@
     $saksi_pasien = trim(isset($_POST['saksi_pasien']))?trim($_POST['saksi_pasien']):"";
     $dokter_operator = trim(isset($_POST['dokter_operator']))?trim($_POST['dokter_operator']):"";
     $saksi_klinik = trim(isset($_POST['saksi_klinik']))?trim($_POST['saksi_klinik']):"";
+    $kd_dokter = trim(isset($_POST['kd_dokter']))?trim($_POST['kd_dokter']):"";
 
-    // Pencarian pasien
+    // Auto-load data pasien dari session jika ada (dari form Permohonan)
+    if(isset($_SESSION['current_patient']) && empty($no_rkm_medis)){
+        $patient_data = $_SESSION['current_patient'];
+        $no_rkm_medis = $patient_data['no_rkm_medis'];
+        $nm_pasien = $patient_data['nm_pasien'];
+        $jk = $patient_data['jk'];
+        $tgl_lahir = $patient_data['tgl_lahir'];
+        $tmp_lahir = $patient_data['tmp_lahir'];
+        $alamat = $patient_data['alamat'];
+        $no_tlp = $patient_data['no_tlp'];
+        
+        // Hitung umur
+        $today = new DateTime();
+        $birthdate = new DateTime($tgl_lahir);
+        $umur = $today->diff($birthdate)->y;
+        
+        // Ambil data dari session permohonan jika ada
+        if(isset($_SESSION['permohonan_vaksinasi'][$no_rkm_medis])){
+            $jenis_vaksinasi = $_SESSION['permohonan_vaksinasi'][$no_rkm_medis]['jenis_vaksinasi'];
+        }
+    }
+
+    // Pencarian pasien dari database Khanza
     if(isset($cari) && !empty($no_rkm_medis)){
-        $query = "SELECT * FROM pasien WHERE no_rkm_medis = '$no_rkm_medis'";
-        $result = bukaquery($query);
-        if($rsquery = mysqli_fetch_array($result)){
-            $nm_pasien = $rsquery["nm_pasien"];
-            $jk = $rsquery["jk"];
-            $tgl_lahir = $rsquery["tgl_lahir"];
-            $tmp_lahir = $rsquery["tmp_lahir"];
-            $alamat = $rsquery["alamat"];
-            $no_tlp = $rsquery["no_tlp"];
+        $pasien = getPasien($no_rkm_medis);
+        if($pasien){
+            $nm_pasien = $pasien["nm_pasien"];
+            $jk = $pasien["jk"];
+            $tgl_lahir = $pasien["tgl_lahir"];
+            $tmp_lahir = $pasien["tmp_lahir"];
+            $alamat = $pasien["alamat"];
+            $no_tlp = $pasien["no_tlp"];
             
             // Hitung umur
             $today = new DateTime();
             $birthdate = new DateTime($tgl_lahir);
             $umur = $today->diff($birthdate)->y;
+            
+            // Update session
+            $_SESSION['current_patient'] = array(
+                'no_rkm_medis' => $no_rkm_medis,
+                'nm_pasien' => $nm_pasien,
+                'jk' => $jk,
+                'tgl_lahir' => $tgl_lahir,
+                'tmp_lahir' => $tmp_lahir,
+                'alamat' => $alamat,
+                'no_tlp' => $no_tlp
+            );
             
             // Ambil data dari session permohonan dan penapisan jika ada
             if(isset($_SESSION['permohonan_vaksinasi'][$no_rkm_medis])){
@@ -61,9 +102,13 @@
         }
     }
     
-    // Query untuk mengambil data dokter dari database SIMKES
-    $query_dokter = "SELECT kd_dokter, nm_dokter FROM dokter ORDER BY nm_dokter ASC";
-    $result_dokter = bukaquery($query_dokter);
+    // Query untuk mengambil data dokter dari database Khanza (hanya yang aktif/status = 1)
+    $query_dokter = "SELECT kd_dokter, nm_dokter FROM dokter WHERE status = '1' ORDER BY nm_dokter ASC";
+    $result_dokter = bukaquery_khanza($query_dokter);
+
+    // Query untuk mengambil data petugas dari database Khanza (hanya yang aktif/status = 1)
+    $query_petugas = "SELECT nip, nama FROM petugas WHERE status = '1' ORDER BY nama ASC";
+    $result_petugas = bukaquery_khanza($query_petugas);
 
     // Simpan data persetujuan - Unified handler untuk simpan dan simpan_cetak
     if(isset($simpan) || isset($simpan_cetak)){
@@ -205,7 +250,25 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/modern.css">
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <!-- Select2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <style>
+.footer-mini {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  z-index: 999;
+  background: rgba(255, 255, 255, 1);
+  box-shadow: 0 -2px 8px rgba(255, 255, 255, 1);
+  padding: 6px 0;
+  border-top: 1px solid #e0e7ff;
+}
+body { padding-bottom: 54px !important; }
+</style>
 </head>
 <body>
     <div class="container">
@@ -221,14 +284,15 @@
                 <div class="step-number">1</div>
                 <span>Permohonan</span>
             </a>
-            <a href="index.php?act=Penapisan" class="step completed">
+                 <div class="step active">
                 <div class="step-number">2</div>
-                <span>Penapisan</span>
-            </a>
-            <div class="step active">
-                <div class="step-number">3</div>
                 <span>Persetujuan</span>
             </div>
+            <a href="index.php?act=Penapisan" class="step completed">
+                <div class="step-number">3</div>
+                <span>Penapisan</span>
+            </a>
+
         </div>
 
         <div class="card fade-in">
@@ -240,6 +304,11 @@
                     </a>
                 </div>
                 <div class="panel-body">
+                    <?php if(isset($_SESSION['current_patient']) && !isset($cari)): ?>
+                    <div class="alert alert-info" style="margin-bottom: 20px;">
+                        <i class="fas fa-info-circle"></i> <strong>Data pasien telah dimuat otomatis</strong> dari form Permohonan (No. RM: <?php echo $_SESSION['current_patient']['no_rkm_medis']; ?>)
+                    </div>
+                    <?php endif; ?>
                     <form method="post" action="">
                         <!-- Pencarian Data -->
                         <div class="row">
@@ -433,21 +502,31 @@
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label>Saksi dari Pihak Klinik:</label>
-                                                    <input type="text" name="saksi_klinik" class="form-control" 
-                                                           value="<?php echo $saksi_klinik;?>" 
-                                                           placeholder="Nama saksi dari pihak klinik">
+                                                    <label>Saksi dari Pihak Klinik: <span class="text-danger">*</span></label>
+                                                    <select name="saksi_klinik" id="saksi_klinik" class="form-control select2" required>
+                                                        <option value="">-- Pilih Petugas --</option>
+                                                        <?php 
+                                                        if($result_petugas && mysqli_num_rows($result_petugas) > 0){
+                                                            mysqli_data_seek($result_petugas, 0);
+                                                            while($petugas = mysqli_fetch_array($result_petugas)){
+                                                                $selected = ($saksi_klinik == $petugas['nama']) ? "selected" : "";
+                                                                echo "<option value='".$petugas['nama']."' $selected>".$petugas['nama']." (NIP: ".$petugas['nip'].")</option>";
+                                                            }
+                                                        }
+                                                        ?>
+                                                    </select>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label>Dokter/Operator:</label>
-                                                    <select name="dokter_operator" class="form-control" required>
+                                                    <label>Dokter/Operator: <span class="text-danger">*</span></label>
+                                                    <select name="dokter_operator" id="dokter_operator" class="form-control select2" required>
                                                         <option value="">-- Pilih Dokter --</option>
                                                         <?php 
-                                                        if($result_dokter){
+                                                        if($result_dokter && mysqli_num_rows($result_dokter) > 0){
+                                                            mysqli_data_seek($result_dokter, 0);
                                                             while($dokter = mysqli_fetch_array($result_dokter)){
                                                                 $selected = ($dokter_operator == $dokter['nm_dokter']) ? "selected" : "";
                                                                 echo "<option value='".$dokter['nm_dokter']."' $selected>".$dokter['nm_dokter']."</option>";
@@ -473,7 +552,7 @@
                                                         <i class="fas fa-print"></i> Cetak Formulir
                                                     </a>
                                                     <a href="index.php?act=Penapisan&no_rkm_medis=<?php echo $no_rkm_medis;?>" class="btn btn-warning">
-                                                        <i class="fas fa-arrow-right"></i> Lanjut ke Penapisan
+                                                        <i class="fas fa-arrow-right"></i> Lanjut ke Permohonan
                                                     </a>
                                                     <?php endif; ?>
                                                 </div>
@@ -491,7 +570,41 @@
     </div>
 </div>
 
+<div style="width:100%;text-align:center;margin-top:18px;">
+    <div class="footer-mini" style="display:inline-block;padding:6px 18px;border-radius:12px;background:#ffffff;color:#fff;font-size:13px;box-shadow:0 2px 8px rgba(255, 255, 255, 1);">
+    <span style="float:left;text-align:left;min-width:120px;color:#667eea;font-weight:500;">
+      <i class="fas fa-map-marker-alt"></i> Klinik Asy_Syifa'
+    </span>
+    <span style="margin:0 16px;color:#888;">|</span>
+    <span id="miniFooterTime" style="color:#764ba2;font-weight:500;"></span>
+    <span style="margin:0 16px;color:#888;">|</span>
+    <span style="float:right;text-align:right;min-width:180px;color:#4a90e2;font-weight:500;">
+      Made with <i class="fas fa-heart" style="color:#ff6b6b;font-size:12px;"></i> by ajibwd. Powered by wyrbCode @2025
+    </span>
+    <div style="clear:both;"></div>
+  </div>
+</div>
 <script>
+function updateMiniFooterTime() {
+    var now = new Date();
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+    var str = now.toLocaleDateString('id-ID', options) + ' WIB';
+    var el = document.getElementById('miniFooterTime');
+    if(el) el.textContent = str;
+}
+document.addEventListener('DOMContentLoaded', function(){updateMiniFooterTime();setInterval(updateMiniFooterTime,1000);});
+</script>
+
+<script>
+// Initialize Select2 untuk dropdown dengan search
+$(document).ready(function() {
+    $('.select2').select2({
+        placeholder: "Ketik untuk mencari...",
+        allowClear: true,
+        width: '100%'
+    });
+});
+
 // Auto fill nama pembuat pernyataan jika hubungan "Diri sendiri"
 document.querySelector('select[name="hubungan"]').addEventListener('change', function(){
     if(this.value == 'Diri sendiri'){

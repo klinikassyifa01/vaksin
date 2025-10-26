@@ -7,15 +7,16 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: #f5f5f5;
+    background: #f8f9fa;
     color: #333;
     line-height: 1.6;
+    font-size: 17px;
 }
 
 .container {
-    max-width: 1200px;
+    max-width: 1400px;
     margin: 0 auto;
-    padding: 15px;
+    padding: 10px 15px;
 }
 
 /* Card */
@@ -23,50 +24,52 @@ body {
     background: #fff;
     border: 1px solid #ddd;
     border-radius: 4px;
-    padding: 20px;
-    margin-bottom: 15px;
+    padding: 18px;
+    margin-bottom: 14px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
 
 /* Header */
 .page-header {
     background: #fff;
-    padding: 20px;
-    margin-bottom: 20px;
+    padding: 18px;
+    margin-bottom: 14px;
     border-radius: 4px;
     text-align: center;
 }
 
 .page-header h1 {
-    font-size: 1.8rem;
+    font-size: 2.5rem;
     color: #2c3e50;
-    margin-bottom: 5px;
+    margin-bottom: 8px;
+    font-weight: 700;
 }
 
 .page-header p {
-    color: #666;
-    font-size: 0.95rem;
+    color: #6c757d;
+    font-size: 1.2rem;
 }
 
 /* Forms */
 .form-group {
-    margin-bottom: 15px;
+    margin-bottom: 14px;
 }
 
 .form-group label {
     display: block;
-    margin-bottom: 5px;
+    margin-bottom: 8px;
     font-weight: 600;
-    color: #555;
-    font-size: 0.9rem;
+    color: #333;
+    font-size: 1.2rem;
 }
 
 .form-control {
     width: 100%;
-    padding: 8px 12px;
-    border: 1px solid #ccc;
-    border-radius: 3px;
-    font-size: 0.95rem;
+    padding: 12px 16px;
+    border: 2px solid #e9ecef;
+    border-radius: 6px;
+    font-size: 1.1rem;
+    height: 48px;
 }
 
 .form-control:focus {
@@ -75,7 +78,7 @@ body {
 }
 
 select.form-control {
-    height: 36px;
+    height: 42px;
 }
 
 textarea.form-control {
@@ -86,11 +89,11 @@ textarea.form-control {
 /* Buttons */
 .btn {
     display: inline-block;
-    padding: 8px 16px;
+    padding: 12px 24px;
     border: none;
-    border-radius: 3px;
-    font-size: 0.9rem;
-    font-weight: 500;
+    border-radius: 6px;
+    font-size: 1.1rem;
+    font-weight: 600;
     cursor: pointer;
     text-decoration: none;
     text-align: center;
@@ -147,8 +150,8 @@ textarea.form-control {
 }
 
 .btn-sm {
-    padding: 6px 12px;
-    font-size: 0.85rem;
+    padding: 8px 14px;
+    font-size: 0.95rem;
 }
 
 /* Panels */
@@ -161,14 +164,15 @@ textarea.form-control {
 
 .panel-heading {
     background: #f5f5f5;
-    padding: 12px 15px;
+    padding: 16px 20px;
     border-bottom: 1px solid #ddd;
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 1.3rem;
 }
 
 .panel-body {
-    padding: 15px;
+    padding: 20px;
+    font-size: 1.1rem;
 }
 
 .panel-success .panel-heading {
@@ -191,10 +195,11 @@ textarea.form-control {
 
 /* Alerts */
 .alert {
-    padding: 12px 15px;
-    margin-bottom: 15px;
+    padding: 10px 15px;
+    margin-bottom: 12px;
     border: 1px solid transparent;
-    border-radius: 3px;
+    border-radius: 4px;
+    font-size: 0.95rem;
 }
 
 .alert-success {
@@ -225,19 +230,22 @@ textarea.form-control {
 .table {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 15px;
+    margin-bottom: 14px;
+    font-size: 0.95rem;
 }
 
 .table th,
 .table td {
-    padding: 10px;
+    padding: 12px 16px;
     text-align: left;
     border-bottom: 1px solid #ddd;
+    vertical-align: middle;
 }
 
 .table th {
-    background: #f5f5f5;
+    background: #f8f9fa;
     font-weight: 600;
+    font-size: 1.1rem;
 }
 
 .table-striped tbody tr:nth-child(odd) {
@@ -246,20 +254,21 @@ textarea.form-control {
 
 .table-condensed th,
 .table-condensed td {
-    padding: 6px;
+    padding: 10px 12px;
+    font-size: 1rem;
 }
 
 /* Row & Columns */
 .row {
     display: flex;
     flex-wrap: wrap;
-    margin: 0 -10px;
+    margin: 0 -8px;
 }
 
 .col-md-1, .col-md-2, .col-md-3, .col-md-4, .col-md-5, .col-md-6,
 .col-md-7, .col-md-8, .col-md-9, .col-md-10, .col-md-11, .col-md-12 {
-    padding: 0 10px;
-    margin-bottom: 15px;
+    padding: 0 8px;
+    margin-bottom: 12px;
 }
 
 .col-md-12 { width: 100%; }
@@ -270,12 +279,22 @@ textarea.form-control {
 /* Checkbox & Radio */
 .checkbox,
 .radio {
-    margin-bottom: 8px;
+    margin-bottom: 10px;
 }
 
 .checkbox label,
 .radio label {
     font-weight: normal;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.checkbox input[type="checkbox"],
+.radio input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    margin-right: 8px;
+    vertical-align: middle;
     cursor: pointer;
 }
 
@@ -293,7 +312,17 @@ hr {
 
 /* Icons with FontAwesome */
 .fas, .fa {
-    margin-right: 5px;
+    margin-right: 6px;
+}
+
+/* Text size utilities */
+.text-muted {
+    color: #777;
+    font-size: 0.95rem;
+}
+
+.text-danger {
+    color: #d9534f;
 }
 
 /* Loading Spinner - Simple */
@@ -311,8 +340,8 @@ hr {
     display: flex;
     justify-content: center;
     align-items: center;
-    margin: 30px 0;
-    padding: 20px;
+    margin: 18px 0;
+    padding: 15px;
     background: #fff;
     border-radius: 4px;
 }
@@ -320,12 +349,12 @@ hr {
 .step {
     display: flex;
     align-items: center;
-    margin: 0 15px;
+    margin: 0 12px;
 }
 
 .step-number {
-    width: 40px;
-    height: 40px;
+    width: 45px;
+    height: 45px;
     background: #2196F3;
     color: white;
     border-radius: 50%;
@@ -333,21 +362,23 @@ hr {
     align-items: center;
     justify-content: center;
     font-weight: 600;
+    font-size: 1.2rem;
     margin-right: 10px;
 }
 
 .step span {
     font-weight: 500;
     color: #555;
+    font-size: 1rem;
 }
 
 /* Margin/Padding Utilities */
-.mt-5 { margin-top: 30px; }
-.mb-3 { margin-bottom: 15px; }
-.mb-4 { margin-bottom: 20px; }
-.mb-5 { margin-bottom: 30px; }
-.p-3 { padding: 15px; }
-.p-4 { padding: 20px; }
+.mt-5 { margin-top: 15px; }
+.mb-3 { margin-bottom: 10px; }
+.mb-4 { margin-bottom: 12px; }
+.mb-5 { margin-bottom: 15px; }
+.p-3 { padding: 10px; }
+.p-4 { padding: 12px; }
 
 /* Additional Classes for index.php */
 .fade-in,
@@ -368,7 +399,11 @@ hr {
     }
     
     .page-header h1 {
-        font-size: 1.5rem;
+        font-size: 2rem;
+    }
+    
+    .page-header p {
+        font-size: 1.1rem;
     }
     
     .progress-steps {
@@ -377,6 +412,19 @@ hr {
     
     .step {
         margin: 10px 0;
+    }
+    
+    body {
+        font-size: 16px;
+    }
+    
+    .form-control {
+        font-size: 16px; /* Prevents zoom on iOS */
+    }
+    
+    .btn {
+        padding: 12px 20px;
+        font-size: 1.1rem;
     }
 }
 

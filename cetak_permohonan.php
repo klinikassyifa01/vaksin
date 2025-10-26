@@ -5,10 +5,8 @@
     include_once "db_helper.php";
     $no_rkm_medis = trim(isset($_GET['no_rkm_medis']))?trim($_GET['no_rkm_medis']):NULL;
 
-    // Ambil data pasien
-    $query_pasien = "SELECT * FROM pasien WHERE no_rkm_medis = '$no_rkm_medis'";
-    $result_pasien = bukaquery($query_pasien);
-    $pasien = mysqli_fetch_array($result_pasien);
+    // Ambil data pasien dari database Khanza
+    $pasien = getPasien($no_rkm_medis);
 
     // Ambil data permohonan vaksinasi dari DATABASE (prioritas utama)
     $permohonan = null;
@@ -87,7 +85,7 @@
         
         .header {
             text-align: center;
-            margin-bottom: 15px;
+            margin-bottom: 18px;
             border-bottom: 1px solid #000;
             padding-bottom: 8px;
         }
@@ -196,8 +194,9 @@
                 </td>
                 <td style="text-align: center; vertical-align: middle; border: none;">
                     <h2 style="margin: 0;">KLINIK ASY – SYIFA</h2>
-                    <p style="margin: 3px 0;">Jl. Raya Kejayan No. 123, Pasuruan, Jawa Timur</p>
-                    <p style="margin: 3px 0;">Telp: (0343) 123456 - Email: info@klinikasysyifa.com</p>
+                    <p style="margin: 3px 0;">Jl. Raya Parasrejo KM1, Kec. Pohjentrek, Kab. Pasuruan</p>
+                    <p style="margin: 3px 0;">Telp: (0343) 411002 - HP:081377211110</p>
+                    <p style="margin: 3px 0;">Email: klinikassyifa01@gmail.com</p>
                 </td>
                 <td style="width: 120px; text-align: right; vertical-align: top; border: none;">
                     <img src="/webapps/pelayanan_vaksinasi/assets/images/logoklinik.png" alt="Logo Klinik" style="width: 100px; height: auto;">
@@ -339,57 +338,6 @@
 
     <!-- Ringkasan data permohonan untuk verifikasi -->
     <?php if($permohonan): ?>
- 
-    <?php else: ?>
-    <div style="background: #f8d7da; padding: 20px; margin: 15px 0; border: 2px solid #f5c6cb; border-radius: 8px; text-align: center; font-size: 9pt; color: #721c24;">
-        <h3 style="margin: 0 0 15px 0; color: #721c24;">⚠️ DATA PERMOHONAN TIDAK DITEMUKAN</h3>
-        
-        <table style="width: 100%; max-width: 500px; margin: 15px auto; border: none; text-align: left;">
-            <tr>
-                <td style="padding: 5px; border: none; font-weight: bold;">No. Rekam Medis:</td>
-                <td style="padding: 5px; border: none;"><?php echo $no_rkm_medis; ?></td>
-            </tr>
-            <tr>
-                <td style="padding: 5px; border: none; font-weight: bold;">Nama Pasien:</td>
-                <td style="padding: 5px; border: none;"><?php echo isset($pasien) ? $pasien['nm_pasien'] : 'Tidak ditemukan'; ?></td>
-            </tr>
-        </table>
-        
-        <div style="background: white; padding: 15px; margin: 15px 0; border-radius: 5px;">
-            <p style="margin: 0 0 10px 0; font-weight: bold;">Silakan pilih salah satu opsi:</p>
-            <div style="margin: 10px 0;">
-                <a href="form_cepat_permohonan.php?no_rkm_medis=<?php echo $no_rkm_medis; ?>" 
-                   style="display: inline-block; background: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin: 5px;">
-                    ⚡ Form Input Cepat
-                </a>
-                <a href="index.php?act=Permohonan&no_rkm_medis=<?php echo $no_rkm_medis; ?>" 
-                   style="display: inline-block; background: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin: 5px;">
-                    📋 Form Lengkap
-                </a>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Debug info (akan dihapus di production) -->
-    <div style="background: #e2e3e5; padding: 10px; margin: 10px 0; border: 1px solid #d6d8db; font-size: 8pt;">
-        <strong>Debug Info:</strong><br>
-        Query: SELECT * FROM permohonan_vaksinasi WHERE no_rkm_medis = '<?php echo $no_rkm_medis; ?>'<br>
-        <?php
-        $debug_query = "SELECT COUNT(*) as total FROM permohonan_vaksinasi WHERE no_rkm_medis = '$no_rkm_medis'";
-        $debug_result = bukaquery($debug_query);
-        if($debug_result) {
-            $debug_row = mysqli_fetch_array($debug_result);
-            echo "Jumlah data ditemukan: " . $debug_row['total'] . "<br>";
-        }
-        
-        $debug_all = "SELECT COUNT(*) as total FROM permohonan_vaksinasi";
-        $debug_all_result = bukaquery($debug_all);
-        if($debug_all_result) {
-            $debug_all_row = mysqli_fetch_array($debug_all_result);
-            echo "Total semua data permohonan: " . $debug_all_row['total'] . "<br>";
-        }
-        ?>
-    </div>
     <?php endif; ?>
 
     <table style="width: 100%; margin-top: 30px; border: none;">
@@ -399,10 +347,10 @@
                 <p style="margin: 0 0 5px 0; font-size: 8pt;">Pasuruan, <?php echo date('d-m-Y'); ?></p>
                 <p style="margin: 0 0 60px 0; font-size: 8pt;">Pemohon</p>
                 <p style="margin: 0; font-size: 8pt; border-top: 1px solid #000; padding-top: 5px;">
-                    ( <span style="display: inline-block; width: 120px; text-align: center;"></span> )
+                ( <span style="display: inline-block; width: 250px; text-align: center;"></span> )
                 </p>
             </td>
         </tr>
     </table>
 </body>
-</html>
+</html>`

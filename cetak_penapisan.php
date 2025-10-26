@@ -5,16 +5,14 @@
     include_once "db_helper.php";
     $no_rkm_medis = trim(isset($_GET['no_rkm_medis']))?trim($_GET['no_rkm_medis']):NULL;
 
-    // Ambil data pasien
-    $query_pasien = "SELECT * FROM pasien WHERE no_rkm_medis = '$no_rkm_medis'";
-    $result_pasien = bukaquery($query_pasien);
-    $pasien = mysqli_fetch_array($result_pasien);
+    // Ambil data pasien dari database Khanza
+    $pasien = getPasien($no_rkm_medis);
 
     // Ambil data penapisan dari SESSION (prioritas utama)
     $penapisan = isset($_SESSION['penapisan_vaksinasi'][$no_rkm_medis]) ? $_SESSION['penapisan_vaksinasi'][$no_rkm_medis] : null;
 
     if(!$pasien){
-        echo "<script>alert('Data pasien tidak ditemukan!'); window.close();</script>";
+        echo "<script>alert('Data pasien tidak ditemukan di database SIMKES Khanza!'); window.close();</script>";
         exit;
     }
 
@@ -178,8 +176,9 @@
                 </td>
                 <td style="text-align: center; vertical-align: middle; border: none;">
                     <h2 style="margin: 0;">KLINIK ASY – SYIFA</h2>
-                    <p style="margin: 3px 0;">Jl. Raya Kejayan No. 123, Pasuruan, Jawa Timur</p>
-                    <p style="margin: 3px 0;">Telp: (0343) 123456 - Email: info@klinikasysyifa.com</p>
+                    <p style="margin: 3px 0;">Jl. Raya Parasrejo KM1, Kec. Pohjentrek, Kab. Pasuruan</p>
+                    <p style="margin: 3px 0;">Telp: (0343) 411002 - HP:081377211110</p>
+                    <p style="margin: 3px 0;">Email: klinikassyifa01@gmail.com</p>
                 </td>
                 <td style="width: 120px; text-align: right; vertical-align: top; border: none;">
                     <img src="/webapps/pelayanan_vaksinasi/assets/images/logoklinik.png" alt="Logo Klinik" style="width: 100px; height: auto;">

@@ -5,10 +5,8 @@
     include_once "db_helper.php";
     $no_rkm_medis = trim(isset($_GET['no_rkm_medis']))?trim($_GET['no_rkm_medis']):NULL;
 
-    // Ambil data pasien
-    $query_pasien = "SELECT * FROM pasien WHERE no_rkm_medis = '$no_rkm_medis'";
-    $result_pasien = bukaquery($query_pasien);
-    $pasien = mysqli_fetch_array($result_pasien);
+    // Ambil data pasien dari database Khanza
+    $pasien = getPasien($no_rkm_medis);
 
     // Ambil data persetujuan dari SESSION (prioritas utama)
     $persetujuan = isset($_SESSION['persetujuan_vaksinasi'][$no_rkm_medis]) ? $_SESSION['persetujuan_vaksinasi'][$no_rkm_medis] : null;
@@ -37,6 +35,24 @@
     
     $jenis_vaksinasi = ($permohonan && isset($permohonan['jenis_vaksinasi'])) ? $permohonan['jenis_vaksinasi'] : '';
     $no_paspor_permohonan = ($permohonan && isset($permohonan['no_paspor'])) ? $permohonan['no_paspor'] : '';
+    
+    // Ambil nama dokter dari database Khanza
+    $nm_dokter = '';
+    $nm_saksi_klinik = '';
+    if($persetujuan && isset($persetujuan['kd_dokter']) && !empty($persetujuan['kd_dokter'])){
+        $kd_dokter = $persetujuan['kd_dokter'];
+        $query_dokter = "SELECT nm_dokter FROM dokter WHERE kd_dokter = '$kd_dokter'";
+        $result_dokter = bukaquery_khanza($query_dokter);
+        if($result_dokter && mysqli_num_rows($result_dokter) > 0){
+            $data_dokter = mysqli_fetch_array($result_dokter);
+            $nm_dokter = $data_dokter['nm_dokter'];
+        }
+    }
+    
+    // Ambil nama saksi klinik dari field saksi_klinik (sudah berisi nama petugas)
+    if($persetujuan && isset($persetujuan['saksi_klinik']) && !empty($persetujuan['saksi_klinik'])){
+        $nm_saksi_klinik = $persetujuan['saksi_klinik'];
+    }
 ?>
 <!DOCTYPE html>
 <html>
@@ -171,6 +187,17 @@
 
     <div class="section-title">PERSETUJUAN / IZIN*</div>
 
+    <p style="margin: 5px 0; font-size: 14px;">
+        <strong>Pilihan Tindakan:</strong><br>
+        <?php 
+        $pilihan_tindakan = isset($persetujuan['pilihan_tindakan']) ? $persetujuan['pilihan_tindakan'] : [];
+        $is_persetujuan_checked = is_array($pilihan_tindakan) && in_array('Persetujuan', $pilihan_tindakan);
+        $is_izin_checked = is_array($pilihan_tindakan) && in_array('Izin', $pilihan_tindakan);
+        ?>
+        <span style="<?php echo !$is_persetujuan_checked ? 'text-decoration: line-through double;' : ''; ?>">☐ Persetujuan (dewasa/umur ≥ 18 tahun)</span><br>
+        <span style="<?php echo !$is_izin_checked ? 'text-decoration: line-through double;' : ''; ?>">☐ Izin (anak-anak/umur &lt; 18 tahun)</span>
+    </p>
+
     <p style="margin: 5px 0;">Untuk diberikan vaksinasi <span class="dotted" style="width: 400px; display: inline-block;"><strong><?php echo !empty($jenis_vaksinasi) ? $jenis_vaksinasi : ''; ?></strong></span></p>
 
     <p style="margin: 10px 0;">Terhadap diri saya sendiri / suami / istri / anak / ayah / ibu * saya :</p>
@@ -224,30 +251,30 @@
 
     <table class="signature-table">
         <tr>
-            <td style="width: 25%;">
+            <td style="width: 30%;">
                 <div>Saksi diri pihak pasien</div>
                 <div class="signature-box"></div>
-                <div>(<?php echo str_repeat('&nbsp;', 30); ?>)</div>
+                <div>(<?php echo $persetujuan ? $persetujuan['saksi_pasien'] : str_repeat('&nbsp;', 30); ?>)</div>
             </td>
-            <td style="width: 25%;">
+            <td style="width: 35%;">
                 <div>Dokter / Operator</div>
                 <div class="signature-box"></div>
-                <div>(<?php echo str_repeat('&nbsp;', 30); ?>)</div>
+                <div>(<?php echo !empty($nm_dokter) ? $nm_dokter : ($persetujuan ? $persetujuan['dokter_operator'] : str_repeat('&nbsp;', 30)); ?>)</div>
             </td>
-            <td style="width: 50%;">
+            <td style="width: 35%;">
                 <div>Pasuruan, .............................. 20......</div>
                 <div style="margin-top: 5px;">Yang Membuat</div>
                 <div style="margin-top: 3px;">Keterangan</div>
                 <div class="signature-box"></div>
-                <div>(<?php echo str_repeat('&nbsp;', 30); ?>)</div>
+                <div>(<?php echo $persetujuan ? $persetujuan['nama_pembuat'] : str_repeat('&nbsp;', 30); ?>)</div>
             </td>
         </tr>
     </table>
 
-    <div style="margin-top: 20px;">
+    <div style="margin-top: 30px;">
         <div>Saksi dari Klinik</div>
         <div class="signature-box" style="width: 200px;"></div>
-        <div>(<?php echo str_repeat('&nbsp;', 30); ?>)</div>
+        <div>(<?php echo !empty($nm_saksi_klinik) ? $nm_saksi_klinik : str_repeat('&nbsp;', 30); ?>)</div>
     </div>
 
     <div class="note">
