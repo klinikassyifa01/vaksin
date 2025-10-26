@@ -1,4 +1,9 @@
-# Pelayanan Vaksinasi - Ignore Files
+/.tmp.driveupload/
+/.DS_Store
+*.sql
+node_modules/
+/.vscode/
+uploads/# Pelayanan Vaksinasi - Ignore Files
 
 # IDE
 .vscode/
