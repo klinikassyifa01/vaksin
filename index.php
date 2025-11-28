@@ -15,16 +15,10 @@
     
     $action = isset($_GET['act']) ? $_GET['act'] : NULL;
 ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pelayanan Vaksinasi - KLINIK ASY_SYIFA'</title>
-    <!-- Use system fonts for faster rendering and remove external font loading -->
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
-    <link rel="stylesheet" href="assets/css/modern.css">
-    <link rel="stylesheet" href="assets/css/clean_fast.css">
+<?php
+    $page_title = "Pelayanan Vaksinasi - Klinik Asy-Syifa'";
+    include_once __DIR__.'/includes/header.php';
+?>
     <style>
         /* Clean, Simple & Large Font Override */
         body {
@@ -188,6 +182,17 @@
             animation: none !important;
         }
         
+        /* Step Navigation Styling */
+        .step-navigation .step-item a:hover .step-circle {
+            transform: scale(1.1);
+            transition: all 0.2s ease;
+        }
+        
+        .step-navigation .step-item a:hover .step-label {
+            color: #007bff !important;
+            transition: all 0.2s ease;
+        }
+        
         /* Responsive - Keep large fonts on mobile */
         @media (max-width: 768px) {
             body {
@@ -200,10 +205,89 @@
                 font-size: 2rem !important;
             }
             
+            /* Mobile step navigation */
+            .step-navigation .steps-container {
+                flex-direction: column !important;
+            }
+            
+            .step-navigation .step-connector {
+                display: none !important;
+            }
+            
+            .step-navigation .step-item {
+                margin-bottom: 15px !important;
+            }
         }
     </style>
-</head>
-<body>
+    </style>
+<?php // style block ends; header already opened body/site-content ?>
+    
+    <!-- Navigation Menu - Step Navigation -->
+    <?php if($action): ?>
+    <div class="container">
+        <div class="step-navigation" style="background: #fff; border-radius: 8px; padding: 8px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div class="steps-container" style="display: flex; align-items: center; justify-content: center;">
+                <!-- Step 1: Permohonan -->
+                <div class="step-item <?php echo ($action == 'Permohonan') ? 'active' : ''; ?>" style="text-align: center; flex: 1; position: relative;">
+                    <a href="?act=Permohonan" style="text-decoration: none; color: inherit;">
+                        <div class="step-circle" style="width: 40px; height: 40px; border-radius: 50%; 
+                                                        background: <?php echo ($action == 'Permohonan') ? '#007bff' : '#e9ecef'; ?>; 
+                                                        color: <?php echo ($action == 'Permohonan') ? 'white' : '#6c757d'; ?>;
+                                                        display: flex; align-items: center; justify-content: center; 
+                                                        font-weight: bold; font-size: 18px; margin: 0 auto 8px;">
+                            1
+                        </div>
+                        <div class="step-label" style="font-size: 14px; font-weight: 600; 
+                                                      color: <?php echo ($action == 'Permohonan') ? '#007bff' : '#6c757d'; ?>;">
+                            Permohonan
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- Connector Line -->
+                <div class="step-connector" style="flex: 0 0 60px; height: 2px; background: #e9ecef; margin: 0 10px; margin-bottom: 30px;"></div>
+                
+                <!-- Step 2: Persetujuan -->
+                <div class="step-item <?php echo ($action == 'Persetujuan') ? 'active' : ''; ?>" style="text-align: center; flex: 1; position: relative;">
+                    <a href="?act=Persetujuan" style="text-decoration: none; color: inherit;">
+                        <div class="step-circle" style="width: 40px; height: 40px; border-radius: 50%; 
+                                                        background: <?php echo ($action == 'Persetujuan') ? '#ffc107' : '#e9ecef'; ?>; 
+                                                        color: <?php echo ($action == 'Persetujuan') ? '#212529' : '#6c757d'; ?>;
+                                                        display: flex; align-items: center; justify-content: center; 
+                                                        font-weight: bold; font-size: 18px; margin: 0 auto 8px;">
+                            2
+                        </div>
+                        <div class="step-label" style="font-size: 14px; font-weight: 600; 
+                                                      color: <?php echo ($action == 'Persetujuan') ? '#ffc107' : '#6c757d'; ?>;">
+                            Persetujuan
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- Connector Line -->
+                <div class="step-connector" style="flex: 0 0 60px; height: 2px; background: #e9ecef; margin: 0 10px; margin-bottom: 30px;"></div>
+                
+                <!-- Step 3: Penapisan -->
+                <div class="step-item <?php echo ($action == 'Penapisan') ? 'active' : ''; ?>" style="text-align: center; flex: 1; position: relative;">
+                    <a href="?act=Penapisan" style="text-decoration: none; color: inherit;">
+                        <div class="step-circle" style="width: 40px; height: 40px; border-radius: 50%; 
+                                                        background: <?php echo ($action == 'Penapisan') ? '#28a745' : '#e9ecef'; ?>; 
+                                                        color: <?php echo ($action == 'Penapisan') ? 'white' : '#6c757d'; ?>;
+                                                        display: flex; align-items: center; justify-content: center; 
+                                                        font-weight: bold; font-size: 18px; margin: 0 auto 8px;">
+                            3
+                        </div>
+                        <div class="step-label" style="font-size: 14px; font-weight: 600; 
+                                                      color: <?php echo ($action == 'Penapisan') ? '#28a745' : '#6c757d'; ?>;">
+                            Penapisan
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+    
     <?php
     switch($action){
         case "Permohonan":
@@ -264,14 +348,14 @@
                     <div class='row mt-5'>
                         <div class='col-md-6'>
                             <div class='card'>
-                                <div class='panel panel-primary'>
+                                <div class='panel panel-warning'>
                                     <div class='panel-heading'>
-                                        <i class='fas fa-building'></i> Kelola Travel/Agen
+                                        <i class='fas fa-chart-bar'></i> Laporan Vaksinasi
                                     </div>
                                     <div class='panel-body text-center'>
-                                        <p style='color: #718096; margin-bottom: 20px;'>Manajemen data travel untuk fee sharing</p>
-                                        <a href='kelola_travel.php' class='btn btn-primary btn-block'>
-                                            <i class='fas fa-cog'></i> Kelola Travel
+                                        <p style='color: #718096; margin-bottom: 20px;'>Laporan detail vaksinasi dan ICV pasien</p>
+                                        <a href='laporan_vaksinasi.php' class='btn btn-warning btn-block'>
+                                            <i class='fas fa-chart-bar'></i> Lihat Laporan Vaksinasi
                                         </a>
                                     </div>
                                 </div>
@@ -293,12 +377,26 @@
                             </div>
                         </div>
                     </div>
+                    
+                    <div class='row'>
+                        <div class='col-md-6 col-md-offset-3'>
+                            <div class='card'>
+                                <div class='panel panel-primary'>
+                                    <div class='panel-heading'>
+                                        <i class='fas fa-building'></i> Kelola Travel/Agen
+                                    </div>
+                                    <div class='panel-body text-center'>
+                                        <p style='color: #718096; margin-bottom: 20px;'>Manajemen data travel untuk fee sharing</p>
+                                        <a href='kelola_travel.php' class='btn btn-primary btn-block'>
+                                            <i class='fas fa-cog'></i> Kelola Travel
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>";
             break;
     }
     ?>
-</body>
-</html>
-<!-- Load JS at end for faster first paint -->
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+<?php include_once __DIR__.'/includes/footer.php'; ?>

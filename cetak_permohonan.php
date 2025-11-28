@@ -3,6 +3,7 @@
     include_once "conf/command.php";
     include_once "conf/conf.php";
     include_once "db_helper.php";
+    include_once "date_helper.php"; // Include helper tanggal
     $no_rkm_medis = trim(isset($_GET['no_rkm_medis']))?trim($_GET['no_rkm_medis']):NULL;
 
     // Ambil data pasien dari database Khanza
@@ -344,10 +345,9 @@
         <tr>
             <td style="width: 60%; border: none; vertical-align: top;"></td>
             <td style="width: 40%; border: none; text-align: center; vertical-align: top;">
-                <p style="margin: 0 0 5px 0; font-size: 8pt;">Pasuruan, <?php echo date('d-m-Y'); ?></p>
+                <p style="margin: 0 0 5px 0; font-size: 8pt;">Pasuruan, <?php echo formatTanggalIndonesia(); ?></p>
                 <p style="margin: 0 0 60px 0; font-size: 8pt;">Pemohon</p>
-                <p style="margin: 0; font-size: 8pt; border-top: 1px solid #000; padding-top: 5px;">
-                ( <span style="display: inline-block; width: 250px; text-align: center;"></span> )
+                ( <?php echo strtoupper($pasien['nm_pasien']); ?> )
                 </p>
             </td>
         </tr>

@@ -3,6 +3,7 @@
     include_once "conf/command.php";
     include_once "conf/conf.php";
     include_once "db_helper.php";
+    include_once "date_helper.php"; // Include helper tanggal
     $no_rkm_medis = trim(isset($_GET['no_rkm_medis']))?trim($_GET['no_rkm_medis']):NULL;
 
     // Ambil data pasien dari database Khanza
@@ -206,7 +207,7 @@
             <td><strong>Tanggal Lahir</strong></td>
             <td>: <?php echo date('d-m-Y', strtotime($pasien['tgl_lahir']));?></td>
             <td><strong>Tanggal Penapisan</strong></td>
-            <td>: <?php echo ($penapisan)?date('d-m-Y', strtotime($penapisan['tgl_penapisan'])):date('d-m-Y');?></td>
+            <td>: <?php echo $penapisan ? formatTanggalIndonesia($penapisan['tgl_penapisan']) : formatTanggalIndonesia(); ?></td>
         </tr>
     </table>
 

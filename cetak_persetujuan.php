@@ -1,8 +1,9 @@
-<?php
+    <?php
     session_start();
     include_once "conf/command.php";
     include_once "conf/conf.php";
     include_once "db_helper.php";
+    include_once "date_helper.php"; // Include helper tanggal
     $no_rkm_medis = trim(isset($_GET['no_rkm_medis']))?trim($_GET['no_rkm_medis']):NULL;
 
     // Ambil data pasien dari database Khanza
@@ -214,6 +215,11 @@
             <td><span class="dotted"><?php echo $umur . ' tahun'; ?></span></td>
         </tr>
         <tr class="info-row">
+            <td>NIK</td>
+            <td>:</td>
+            <td><span class="dotted"><?php echo isset($pasien['nik']) ? $pasien['nik'] : ''; ?></span></td>
+        </tr>
+        <tr class="info-row">
             <td>Nomor Paspor</td>
             <td>:</td>
             <td><span class="dotted"><?php echo $no_paspor_permohonan; ?></span></td>
@@ -227,6 +233,11 @@
             <td>Jenis Kelamin</td>
             <td>:</td>
             <td><span class="dotted"><?php echo $pasien['jk'] == 'L' ? 'Laki-laki' : 'Perempuan'; ?></span></td>
+        </tr>
+        <tr class="info-row">
+            <td>Jenis Vaksin</td>
+            <td>:</td>
+            <td><span class="dotted"><?php echo !empty($jenis_vaksinasi) ? $jenis_vaksinasi : ''; ?></span></td>
         </tr>
         <tr class="info-row">
             <td>Alamat</td>
@@ -251,31 +262,41 @@
 
     <table class="signature-table">
         <tr>
-            <td style="width: 30%;">
-                <div>Saksi diri pihak pasien</div>
-                <div class="signature-box"></div>
-                <div>(<?php echo $persetujuan ? $persetujuan['saksi_pasien'] : str_repeat('&nbsp;', 30); ?>)</div>
-            </td>
-            <td style="width: 35%;">
+            <td style="width: 50%;">
                 <div>Dokter / Operator</div>
                 <div class="signature-box"></div>
                 <div>(<?php echo !empty($nm_dokter) ? $nm_dokter : ($persetujuan ? $persetujuan['dokter_operator'] : str_repeat('&nbsp;', 30)); ?>)</div>
             </td>
-            <td style="width: 35%;">
-                <div>Pasuruan, .............................. 20......</div>
-                <div style="margin-top: 5px;">Yang Membuat</div>
-                <div style="margin-top: 3px;">Keterangan</div>
+            <td style="width: 50%;">
+                <div>Pasuruan, <?php echo formatTanggalIndonesia(); ?></div>
+                <div style="margin-top: 5px;">Pemohon</div>
                 <div class="signature-box"></div>
-                <div>(<?php echo $persetujuan ? $persetujuan['nama_pembuat'] : str_repeat('&nbsp;', 30); ?>)</div>
+                <div>(<?php 
+                    // Gunakan nama dari Data Pembuat Pernyataan
+                    if($persetujuan && isset($persetujuan['hubungan']) && $persetujuan['hubungan'] == 'Diri sendiri') {
+                        // Jika hubungan adalah "Diri sendiri", tampilkan nama pasien
+                        echo $pasien['nm_pasien'];
+                    } elseif($persetujuan && isset($persetujuan['nama_pembuat']) && !empty($persetujuan['nama_pembuat'])) {
+                        // Jika ada nama pembuat pernyataan, gunakan nama tersebut
+                        echo $persetujuan['nama_pembuat'];
+                    } else {
+                        // Fallback ke nama pasien
+                        echo $pasien['nm_pasien'];
+                    }
+                ?>)</div>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2" style="height: 20px;"></td>
+        </tr>
+        <tr>
+            <td colspan="2" style="text-align: center;">
+                <div>Saksi dari Klinik</div>
+                <div class="signature-box" style="width: 300px; margin: 0 auto;"></div>
+                <div>(<?php echo !empty($nm_saksi_klinik) ? $nm_saksi_klinik : str_repeat('&nbsp;', 30); ?>)</div>
             </td>
         </tr>
     </table>
-
-    <div style="margin-top: 30px;">
-        <div>Saksi dari Klinik</div>
-        <div class="signature-box" style="width: 200px;"></div>
-        <div>(<?php echo !empty($nm_saksi_klinik) ? $nm_saksi_klinik : str_repeat('&nbsp;', 30); ?>)</div>
-    </div>
 
     <div class="note">
         *) Ket : "Persetujuan" buat orang dewasa, kata "izin" dicoret<br>

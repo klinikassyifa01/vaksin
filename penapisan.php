@@ -119,29 +119,78 @@
     // Simpan data penapisan ke SESSION dan DATABASE
     if(isset($simpan) || isset($simpan_cetak)){
         if(!empty($no_rkm_medis)){
-            // Simpan ke session
-            $_SESSION['penapisan_vaksinasi'][$no_rkm_medis] = array(
-                'jawaban' => $jawaban,
-                'keterangan' => $keterangan,
-                'diisi_oleh' => $diisi_oleh,
-                'diverifikasi_oleh' => $diverifikasi_oleh,
-                'catatan_tambahan' => $catatan_tambahan,
-                'tgl_penapisan' => date('Y-m-d H:i:s')
-            );
+            // Escape input untuk keamanan
+            $no_rkm_medis_safe = cleanInput($no_rkm_medis);
+            $diisi_oleh_safe = cleanInput($diisi_oleh);
+            $diverifikasi_oleh_safe = cleanInput($diverifikasi_oleh);
+            $catatan_tambahan_safe = cleanInput($catatan_tambahan);
             
-            // Tampilkan pesan sukses
-            if(isset($simpan_cetak)) {
-                // Auto-buka popup cetak
-                echo "<script>
-                    window.open('cetak_penapisan.php?no_rkm_medis=$no_rkm_medis', '_blank');
-                    alert('✅ Data penapisan berhasil disimpan dan formulir cetak telah dibuka!');
-                </script>";
+            // Convert jawaban dan keterangan arrays ke JSON
+            $jawaban_json = json_encode($jawaban, JSON_UNESCAPED_UNICODE);
+            $keterangan_json = json_encode($keterangan, JSON_UNESCAPED_UNICODE);
+            
+            // Cek apakah sudah ada data penapisan untuk pasien ini
+            $check_query = "SELECT id FROM penapisan_vaksinasi WHERE no_rkm_medis = '$no_rkm_medis_safe'";
+            $check_result = bukaquery($check_query);
+            
+            $saved = false;
+            
+            if($check_result && mysqli_num_rows($check_result) > 0) {
+                // Update data yang sudah ada
+                $update_query = "UPDATE penapisan_vaksinasi SET 
+                    jawaban = '$jawaban_json',
+                    keterangan = '$keterangan_json',
+                    diisi_oleh = '$diisi_oleh_safe',
+                    diverifikasi_oleh = '$diverifikasi_oleh_safe',
+                    catatan_tambahan = '$catatan_tambahan_safe',
+                    tgl_penapisan = NOW(),
+                    status = 'Completed',
+                    updated_at = NOW()
+                    WHERE no_rkm_medis = '$no_rkm_medis_safe'";
+                
+                $saved = eksekusiQuery($update_query);
+                $action_type = "diperbarui";
             } else {
-                // Tampilkan pesan dengan link cetak
-                echo "<div style='background:#d4edda;color:#155724;padding:15px;margin:20px 0;border:1px solid #c3e6cb;border-radius:5px;'>
-                    <i class='fas fa-check-circle'></i> <strong>Data penapisan berhasil disimpan!</strong><br>
-                    No. Rekam Medis: $no_rkm_medis<br>
-                    <a href='cetak_penapisan.php?no_rkm_medis=$no_rkm_medis' target='_blank' style='color:#155724;text-decoration:underline;'>📄 Klik di sini untuk mencetak formulir</a>
+                // Insert data baru
+                $insert_query = "INSERT INTO penapisan_vaksinasi 
+                    (no_rkm_medis, jawaban, keterangan, diisi_oleh, diverifikasi_oleh, catatan_tambahan, tgl_penapisan, status, created_at) 
+                    VALUES 
+                    ('$no_rkm_medis_safe', '$jawaban_json', '$keterangan_json', '$diisi_oleh_safe', '$diverifikasi_oleh_safe', '$catatan_tambahan_safe', NOW(), 'Completed', NOW())";
+                
+                $saved = eksekusiQuery($insert_query);
+                $action_type = "disimpan";
+            }
+            
+            if($saved) {
+                // Simpan ke session
+                $_SESSION['penapisan_vaksinasi'][$no_rkm_medis] = array(
+                    'jawaban' => $jawaban,
+                    'keterangan' => $keterangan,
+                    'diisi_oleh' => $diisi_oleh,
+                    'diverifikasi_oleh' => $diverifikasi_oleh,
+                    'catatan_tambahan' => $catatan_tambahan,
+                    'tgl_penapisan' => date('Y-m-d H:i:s')
+                );
+                
+                // Tampilkan pesan sukses
+                if(isset($simpan_cetak)) {
+                    // Auto-buka popup cetak
+                    echo "<script>
+                        alert('✅ Data penapisan berhasil $action_type dan formulir cetak telah dibuka!');
+                        window.open('cetak_penapisan.php?no_rkm_medis=$no_rkm_medis', '_blank');
+                    </script>";
+                } else {
+                    // Tampilkan pesan dengan link cetak
+                    echo "<div style='background:#d4edda;color:#155724;padding:15px;margin:20px 0;border:1px solid #c3e6cb;border-radius:5px;'>
+                        <i class='fas fa-check-circle'></i> <strong>Data penapisan berhasil $action_type!</strong><br>
+                        No. Rekam Medis: $no_rkm_medis<br>
+                        <a href='cetak_penapisan.php?no_rkm_medis=$no_rkm_medis' target='_blank' style='color:#155724;text-decoration:underline;'>📄 Klik di sini untuk mencetak formulir</a>
+                    </div>";
+                }
+            } else {
+                echo "<div style='background:#f8d7da;color:#721c24;padding:15px;margin:20px;border:1px solid #f5c6cb;border-radius:5px;'>
+                    <i class='fas fa-exclamation-circle'></i> <strong>Gagal menyimpan data!</strong><br>
+                    Error: " . mysqli_error($koneksi) . "
                 </div>";
             }
         } else {
@@ -248,58 +297,18 @@
         echo "<script>window.open('cetak_penapisan.php?no_rkm_medis=$no_rkm_medis', '_blank');</script>";
     }
 ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Tilik Penapisan - SIMKES Khanza</title>
-    <!-- Minimal head: use system fonts, keep bootstrap and lightweight overrides -->
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
-    <link rel="stylesheet" href="assets/css/modern.css">
-    <link rel="stylesheet" href="assets/css/clean_fast.css">
-    <!-- Select2 CSS (kept for dropdowns) -->
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <style>
-.footer-mini {
-  position: fixed;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  z-index: 999;
-  background: rgba(102,126,234,0.12);
-  box-shadow: 0 -2px 8px rgba(102,126,234,0.08);
-  padding: 6px 0;
-  border-top: 1px solid #e0e7ff;
-}
-body { padding-bottom: 54px !important; }
-</style>
-</head>
-<body>
-    <div class="container">
-        <!-- Navigation Breadcrumb -->
-        <div class="breadcrumb fade-in">
+<?php $page_title = "Daftar Tilik Penapisan - Klinik Asy-Syifa'"; include_once __DIR__.'/includes/header.php'; ?>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>/* Page-specific tweaks (footer handled globally) */</style>
+    <!-- Top Breadcrumb Navigation -->
+    <div class="container" style="padding-top: 0; margin-top: 0;">
+        <div class="breadcrumb fade-in" style="margin-top: 0; margin-bottom: 20px;">
             <a href="index.php"><i class="fas fa-home"></i> Dashboard</a> / 
             <span>Daftar Tilik Penapisan</span>
         </div>
-
-        <!-- Progress Steps -->
-        <div class="progress-steps fade-in">
-            <a href="index.php?act=Permohonan" class="step completed">
-                <div class="step-number">1</div>
-                <span>Permohonan</span>
-            </a>
-            <a href="index.php?act=Persetujuan" class="step">
-                <div class="step-number">3</div>
-                <span>Persetujuan</span>
-            </a>
-            <div class="step active">
-                <div class="step-number">2</div>
-                <span>Penapisan</span>
-            </div>
-
-        </div>
-
+    </div>
+    
+    <div class="container">
         <div class="card fade-in">
             <div class="panel panel-success">
                 <div class="panel-heading">
@@ -533,38 +542,9 @@ body { padding-bottom: 54px !important; }
         </div>
     </div>
     
-<div style="width:100%;text-align:center;margin-top:18px;">
-    <div class="footer-mini" style="display:inline-block;padding:6px 18px;border-radius:12px;background:#ffffff;color:#fff;font-size:13px;box-shadow:0 2px 8px rgba(255, 255, 255, 1);">
-    <span style="float:left;text-align:left;min-width:120px;color:#667eea;font-weight:500;">
-      <i class="fas fa-map-marker-alt"></i> Klinik Asy_Syifa'
-    </span>
-    <span style="margin:0 16px;color:#888;">|</span>
-    <span id="miniFooterTime" style="color:#764ba2;font-weight:500;"></span>
-    <span style="margin:0 16px;color:#888;">|</span>
-    <span style="float:right;text-align:right;min-width:180px;color:#4a90e2;font-weight:500;">
-      Made with <i class="fas fa-heart" style="color:#ff6b6b;font-size:12px;"></i> by ajibwd. Powered by wyrbCode @2025
-    </span>
-    <div style="clear:both;"></div>
-  </div>
-</div>
-<script>
-function updateMiniFooterTime() {
-    var now = new Date();
-    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
-    var str = now.toLocaleDateString('id-ID', options) + ' WIB';
-    var el = document.getElementById('miniFooterTime');
-    if(el) el.textContent = str;
-}
-document.addEventListener('DOMContentLoaded', function(){updateMiniFooterTime();setInterval(updateMiniFooterTime,1000);});
-</script>
 
-<!-- Load essential JS for direct pages: jQuery, Bootstrap and Select2 -->
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+<?php include_once __DIR__.'/includes/footer.php'; ?>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-
-</body>
-</html>
 
 <script>
 // Initialize Select2 untuk dropdown dengan search

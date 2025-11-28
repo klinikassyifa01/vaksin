@@ -160,7 +160,7 @@ function cleanInput_khanza($string) {
  */
 function getPasien($no_rkm_medis) {
     $no_rkm_medis = cleanInput_khanza($no_rkm_medis);
-    $query = "SELECT no_rkm_medis, nm_pasien, jk, tgl_lahir, tmp_lahir, alamat, no_tlp, email, pekerjaan 
+    $query = "SELECT no_rkm_medis, nm_pasien, jk, tgl_lahir, tmp_lahir, alamat, no_tlp, email, pekerjaan, no_ktp as nik 
               FROM pasien WHERE no_rkm_medis = '$no_rkm_medis'";
     $result = bukaquery_khanza($query);
     
@@ -184,6 +184,74 @@ function searchPasien($keyword) {
               OR no_tlp LIKE '%$keyword%'
               LIMIT 20";
     return bukaquery_khanza($query);
+}
+
+/**
+ * Execute a cross-database query (between pelayanan_vaksinasi and SIMKES Khanza)
+ * @param string $query SQL query to execute
+ * @return mysqli_result|false Query result or false on failure
+ */
+function bukaqueryJoin($query) {
+    global $koneksi;
+    
+    if(!$koneksi) {
+        include_once "conf/conf.php";
+    }
+    
+    $result = mysqli_query($koneksi, $query);
+    
+    if(!$result) {
+        error_log("Database Cross-Query Error: " . mysqli_error($koneksi));
+        error_log("Query: " . $query);
+    }
+    
+    return $result;
+}
+
+/**
+ * Get detailed patient data from KHANZA database with specific fields
+ * @param string $no_rkm_medis Patient medical record number
+ * @return array|false Patient data or false
+ */
+function getDetailPasien($no_rkm_medis) {
+    $no_rkm_medis = cleanInput_khanza($no_rkm_medis);
+    $query = "SELECT no_rkm_medis, nm_pasien, jk, tgl_lahir, tmp_lahir, alamat, no_tlp, email, pekerjaan, no_ktp as nik,
+              YEAR(CURDATE()) - YEAR(tgl_lahir) - (DATE_FORMAT(CURDATE(), '%m%d') < DATE_FORMAT(tgl_lahir, '%m%d')) AS umur
+              FROM pasien WHERE no_rkm_medis = '$no_rkm_medis'";
+    $result = bukaquery_khanza($query);
+    
+    if($result && mysqli_num_rows($result) > 0) {
+        return mysqli_fetch_assoc($result);
+    }
+    return false;
+}
+
+/**
+ * Get multiple patients data in bulk (for reports)
+ * @param array $no_rkm_medis_array Array of medical record numbers
+ * @return array Associative array with no_rkm_medis as key
+ */
+function getBulkPasien($no_rkm_medis_array) {
+    if(empty($no_rkm_medis_array)) return array();
+    
+    $escaped_array = array();
+    foreach($no_rkm_medis_array as $no_rm) {
+        $escaped_array[] = "'" . cleanInput_khanza($no_rm) . "'";
+    }
+    $in_clause = implode(',', $escaped_array);
+    
+    $query = "SELECT no_rkm_medis, nm_pasien, jk, tgl_lahir, tmp_lahir, alamat, no_tlp, email, pekerjaan, no_ktp as nik,
+              YEAR(CURDATE()) - YEAR(tgl_lahir) - (DATE_FORMAT(CURDATE(), '%m%d') < DATE_FORMAT(tgl_lahir, '%m%d')) AS umur
+              FROM pasien WHERE no_rkm_medis IN ($in_clause)";
+    $result = bukaquery_khanza($query);
+    
+    $patients = array();
+    if($result && mysqli_num_rows($result) > 0) {
+        while($row = mysqli_fetch_assoc($result)) {
+            $patients[$row['no_rkm_medis']] = $row;
+        }
+    }
+    return $patients;
 }
 
 /**
